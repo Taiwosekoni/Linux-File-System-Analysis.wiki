@@ -40,3 +40,12 @@ Timestamps are additional pieces of metadata associated with files or events tha
 
 
 <img width="1779" height="409" alt="Screenshot 2025-11-26 222227" src="https://github.com/user-attachments/assets/e571de4d-754a-4227-a89a-97d7ee92b778" />
+
+Commands
+ls -l <filename> ---- To view modify timestamp
+ls -lc <filename>---- To view change timestamp
+ls -lu <filename> ---- To view access timestamp
+
+As mentioned, a file's Access Timestamp (atime) can be easily and inadvertently updated as we perform investigative actions. When we viewed the metadata using ExifTool or analysed its checksums with md5sum or sha256sum, we performed read actions on reverse.elf, thus altering its access time. This is an important concept to consider with live forensic analysis, which is why it's crucial to obtain forensically sound backups and copies of the affected system beforehand. Because of this, the atime will not be a reliable metric for us.
+
+While it's useful to recall the three commands above, we can also leverage the stat command to quickly see all three timestamps at once:
