@@ -34,3 +34,16 @@ Identifying SetUID (SUID) binaries on a Linux system involves examining the file
 
 
 <img width="1744" height="542" alt="Screenshot 2025-11-26 232357" src="https://github.com/user-attachments/assets/6f27224a-8cf0-4f14-abc8-e4793d9fc4a2" />
+
+Specifically, the above command looks for files where the user permission has the SUID bit set (-u=s).
+
+Much of the output here is expected as these binaries require the SUID bit and are not vulnerable. However, two of these results stand out. Firstly, Python should never be given SUID permission, as it is trivial to escalate privileges to the owner. Additionally, any SUID binaries in the /tmp or /var/tmp directory stand out as these directories are typically writable by all users, and unauthorised creation of SUID binaries in these directories poses a notable risk.
+
+We can investigate further by looking in Jane's bash history for any commands related to Python or bash:
+
+<img width="1749" height="453" alt="Screenshot 2025-11-26 232507" src="https://github.com/user-attachments/assets/35b4ebfd-5f11-469f-b268-1d3549e34cab" />
+From the output, we've discovered evidence of Jane's user account identifying SUID binaries with the find command and abusing the SUID permission on the Python binary to run system commands as the root user. With this level of command execution, the attacker was able to create a copy of the /bin/bash binary (the Bash shell executable) and place it into the /var/tmp folder. Additionally, the attacker changed the owner of this file to root and added the SUID permission to it (chmod +s).
+
+After making an SUID copy of /bin/bash, the attacker elevated to root by running /var/tmp/bash -p. We can further verify the bash binary by performing an integrity check on the original:
+
+
